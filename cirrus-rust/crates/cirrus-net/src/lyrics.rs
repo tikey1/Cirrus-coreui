@@ -122,7 +122,8 @@ mod tests {
     #[test]
     fn parses_timestamps() {
         assert_eq!(parse_timestamp("00:01.50"), Some(1500));
-        assert_eq!(parse_timestamp("01:02:05"), Some(62_500));
+        // mm:ss:ff variant, ff = hundredths of a second ("05" -> 50 ms).
+        assert_eq!(parse_timestamp("01:02:05"), Some(62_050));
         assert_eq!(parse_timestamp("ar:Jay"), None);
     }
 
