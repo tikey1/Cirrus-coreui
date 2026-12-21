@@ -101,13 +101,19 @@ jobs:
           cmake --build core-ui-src/build --config Release
 
       - name: Locate core-ui.lib / core-ui.dll and stage them
+        id: coreui
         run: |
           $lib = Get-ChildItem -Path core-ui-src -Recurse -Filter "core-ui.lib" | Select-Object -First 1
           $dll = Get-ChildItem -Path core-ui-src -Recurse -Filter "core-ui.dll" | Select-Object -First 1
           if (-not $lib) { throw "core-ui.lib not produced by the CMake build" }
           New-Item -ItemType Directory -Force -Path cirrus-rust/vendor/core-ui/lib | Out-Null
           Copy-Item $lib.FullName cirrus-rust/vendor/core-ui/lib/core-ui.lib
-          if ($dll) { Copy-Item $dll.FullName cirrus-rust/vendor/core-ui/lib/core-ui.dll }
+          if ($dll) {
+            Copy-Item $dll.FullName cirrus-rust/vendor/core-ui/lib/core-ui.dll
+            "dll=$($dll.FullName)" >> $env:GITHUB_OUTPUT
+          } else {
+            "dll=" >> $env:GITHUB_OUTPUT
+          }
           Get-ChildItem -Recurse cirrus-rust/vendor/core-ui | Select-Object FullName
 
       - name: Build cirrus (release)
@@ -118,13 +124,25 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path staging | Out-Null
           Copy-Item cirrus-rust/target/release/cirrus.exe staging/
-          if (Test-Path cirrus-rust/target/release/core-ui.dll) {
-            Copy-Item cirrus-rust/target/release/core-ui.dll staging/
+          # The exe imports core-ui.dll; it must sit next to the exe.
+          $dll = $env:COREUI_DLL
+          if (-not $dll -and (Test-Path cirrus-rust/vendor/core-ui/lib/core-ui.dll)) {
+            $dll = (Resolve-Path cirrus-rust/vendor/core-ui/lib/core-ui.dll).Path
+          }
+          if (-not $dll) {
+            $dll = (Get-ChildItem -Path core-ui-src -Recurse -Filter "core-ui.dll" | Select-Object -First 1).FullName
+          }
+          if ($dll) {
+            Copy-Item $dll staging/core-ui.dll -Force
+          } else {
+            throw "core-ui.dll not found anywhere - artifact would be broken, failing instead"
           }
           New-Item -ItemType Directory -Force -Path staging/ui | Out-Null
           Copy-Item cirrus-rust/crates/cirrus-app/ui/cirrus.uix staging/ui/
           Copy-Item cirrus-rust/crates/cirrus-app/ui/lang staging/ui/lang -Recurse
           Get-ChildItem -Recurse staging | Select-Object FullName, Length
+        env:
+          COREUI_DLL: ${{ steps.coreui.outputs.dll }}
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
