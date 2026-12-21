@@ -11,6 +11,31 @@ Thank you for your interest in contributing to Cirrus! We welcome issues, bug re
   - Expected vs actual behavior
   - Relevant logs, stack traces, and screenshots (on macOS, you can export recent logs via `log show --predicate 'subsystem == "com.brandonw3612.Cirrus"' --last 30m`)
 
+## Contributing to the Rust rewrite (`cirrus-rust/`)
+
+The Rust + core-ui rewrite lives in `cirrus-rust/` (see [`cirrus-rust/README.md`](cirrus-rust/README.md) for
+the design, upstream mapping and status). Conventions there follow the two upstream references —
+brandonw3612/Cirrus for application behavior/review discipline and ghboke/core-ui for the UI/FFI rules:
+
+- **Build & test** (Windows x64, Rust 1.75+ MSVC):
+  ```powershell
+  cargo test -p cirrus-net --all-features          # crypto / session / api / model / lyrics
+  cargo test -p cirrus-player --no-default-features # silent backend, no audio endpoint needed
+  .\build.ps1                                       # full app; needs core-ui.lib in vendor/core-ui/lib/
+  ```
+  If you don't have the toolchain locally, let CI do it: the `cirrus-rust` workflow builds core-ui via
+  CMake, compiles the app and uploads a runnable artifact — use it to verify before local setup.
+- **FFI discipline (core-ui rules)**: all `extern "C"` declarations live only in `cirrus-rust/crates/core-ui-sys`
+  and must match `include/ui_core.h` verbatim (names, parameter types, `#[repr(C)]` field order).
+  UI calls are only legal on the UI thread — worker threads must marshal through `core_ui::Window::invoke`.
+- **UI text (i18n)**: never hardcode user-facing strings in `cirrus.uix`. Use `{{ $t('key') }}` with keys
+  present and aligned in both `ui/lang/zh-CN.lang` and `ui/lang/en-US.lang`. Rust-side labels that reach the
+  UI (e.g. `quality.*`, `repeat.*`) push language-pack keys, not localized text.
+- **Style**: Rust follows `rustfmt` defaults (`cargo fmt`) and should be clippy-clean
+  (`cargo clippy -- -D warnings`); CI reports both and will gate them once the first fix-up pass is done.
+- **Review gate (project convention)**: code must pass peer review before it is committed or pushed, and
+  CI (build + tests) must pass before a change lands on `main`.
+
 ## Repository layout & local build/test
 - `src/shared/` — Cross-platform .NET core libraries (models, network, data, playback, application logic).
 - `src/windows/` — Windows 11 WinUI application (`Cirrus.Windows.slnx`).
@@ -45,6 +70,7 @@ Common local commands:
 - Follow existing C# and Swift project conventions. Match surrounding code style.
 - **C#**: Run static analysis and formatting with `dotnet format` before submitting.
 - **Swift (Darwin)**: Follow the configuration in `src/darwin/Cirrus/.swift-format` (e.g., `swift format --configuration src/darwin/Cirrus/.swift-format --in-place --recursive src/darwin/Cirrus/Cirrus`).
+- **Rust (`cirrus-rust/`)**: run `cargo fmt` and keep `cargo clippy -- -D warnings` clean; FFI and i18n rules are listed in the `cirrus-rust/` section above.
 - Add unit or integration tests for bug fixes and new features when appropriate.
 - Ensure all relevant builds and tests pass locally before submitting a PR.
 

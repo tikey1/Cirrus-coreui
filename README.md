@@ -19,6 +19,25 @@ Cirrus, previously known as LyricEase, is a third-party client for NetEase Cloud
 WinUI on Windows 11 and SwiftUI on macOS and backed by a shared .NET core (NativeAOT), Cirrus aims to provide
 a modern and native user experience on each platform.
 
+## Rust + Core UI rewrite (active development line)
+
+This fork carries a full Rust rewrite of the application in [`cirrus-rust/`](cirrus-rust/README.md):
+
+- The WinUI 3 / SwiftUI UI layer is replaced by [ghboke/core-ui](https://github.com/ghboke/core-ui)
+  (C ABI + Direct2D, Fluent 2, pages described in `.uix`, state pushed via `ui_page_set_*`).
+- The shared .NET core (`Cirrus.Network` / `Cirrus.Models` / `Cirrus.Playback` and the WinUI ViewModels)
+  is re-implemented in Rust as the `cirrus-net` / `cirrus-player` / `cirrus-app` crates.
+- Windows x64 only for now; the interface structure, sidebar navigation, player bar layout and the
+  NetEase WEAPI/EAPI crypto chain follow the upstream behavior.
+
+See [`cirrus-rust/README.md`](cirrus-rust/README.md) for the full upstream-file mapping, build steps and
+current status. CI (`.github/workflows/cirrus-rust.yml`) runs the `cirrus-net` / `cirrus-player` unit
+tests on every push touching `cirrus-rust/**`, and additionally builds the core-ui native library with
+CMake plus the `cirrus` app, uploading a runnable Windows x64 artifact (exe + `ui/` + `core-ui.dll`)
+for manual verification.
+
+The original C#/.NET codebase under `src/` is kept as the upstream reference.
+
 ## Build
 
 Currently, the project is under active development. We don't provide official pre-built binaries yet, but

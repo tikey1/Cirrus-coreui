@@ -1,0 +1,24 @@
+[package]
+name = "cirrus"
+description = "Cirrus — NetEase Cloud Music client, rebuilt on Rust + Core UI"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+default-run = "cirrus"
+
+[[bin]]
+name = "cirrus"
+path = "src/main.rs"
+
+[dependencies]
+core-ui = { workspace = true }
+cirrus-net = { workspace = true }
+cirrus-player = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+# Cover downloads + QR payload, kept on the app side so `cirrus-net` stays free
+# of image concerns.
+ureq = "2.10"
+qrcode = { version = "0.14", features = ["svg"] }

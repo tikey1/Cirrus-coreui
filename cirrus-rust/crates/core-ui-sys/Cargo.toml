@@ -1,0 +1,12 @@
+[package]
+name = "core-ui-sys"
+description = "Raw FFI bindings for the Core UI Windows desktop framework (core-ui.dll)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+links = "core-ui"
+
+[dependencies]
+
+[build-dependencies]

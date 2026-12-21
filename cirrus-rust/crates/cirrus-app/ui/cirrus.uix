@@ -1,0 +1,1136 @@
+<window title="Cirrus" width="1180" height="780"
+        min-width="900" min-height="620"
+        resizable="true" centered="true"
+        frameless="true" theme="dark"
+        background-color="#0d0e12"/>
+
+<script>
+export default {
+  data() {
+    return {
+      command: "",
+      seq: 0,
+
+      page: "foryou",
+      theme: "dark",
+      locale: "zh-CN",
+      appVersion: "0.1.0",
+
+      loggedIn: false,
+      userName: "",
+      userAvatar: "",
+      vip: false,
+      loginOpen: false,
+      qrReady: false,
+      qrImage: "",
+      qrStatus: "",
+
+      playing: false,
+      position: 0,
+      progressMs: 0,
+      positionText: "00:00",
+      durationText: "00:00",
+      volume: 80,
+      quality: 1,
+      qualityLabel: "quality.higher",
+      repeat: "sequential",
+      repeatLabel: "repeat.sequential",
+      trackName: "",
+      trackArtists: "",
+      trackAlbum: "",
+      trackCover: "",
+      trackLiked: false,
+
+      lyricLines: [],
+      lyricIndex: -1,
+      hasLyrics: false,
+      drawerOpen: false,
+      drawerTab: "lyrics",
+      sidebarOpen: true,
+      loading: false,
+
+      homeNewSongs: [],
+      homePlaylists: [],
+      charts: [],
+      libraryPlaylists: [],
+      cloudTracks: [],
+      historyTracks: [],
+
+      searchKeyword: "",
+      searchTab: "song",
+      searchSongs: [],
+      searchPlaylists: [],
+      searchAlbums: [],
+      searchArtists: [],
+      searchUsers: [],
+
+      detailKind: "",
+      detailTitle: "",
+      detailCover: "",
+      detailSubtitle: "",
+      detailMeta: "",
+      detailDesc: "",
+      detailTracks: [],
+      detailPlaylists: [],
+
+      queue: [],
+      queueIndex: -1
+    };
+  },
+
+  computed: {
+    hasTrack() {
+      return this.trackName !== "";
+    },
+    hasDetailTracks() {
+      return this.detailTracks.length > 0;
+    },
+    hasDetailPlaylists() {
+      return this.detailPlaylists.length > 0;
+    },
+    visibleLyrics() {
+      const total = this.lyricLines.length;
+      if (total === 0) {
+        return [];
+      }
+      const center = this.lyricIndex < 0 ? 0 : this.lyricIndex;
+      const start = Math.max(0, center - 5);
+      const end = Math.min(total, center + 6);
+      return this.lyricLines.slice(start, end);
+    },
+    sliceActive() {
+      if (this.lyricIndex < 0) {
+        return -1;
+      }
+      const start = Math.max(0, this.lyricIndex - 5);
+      return this.lyricIndex - start;
+    },
+    pageTitleKey() {
+      return "nav." + this.page;
+    }
+  },
+
+  methods: {
+    send(payload) {
+      this.seq = this.seq + 1;
+      payload.seq = this.seq;
+      this.command = JSON.stringify(payload);
+    },
+
+    /* ---- navigation ------------------------------------------------- */
+    navForYou()    { this.send({ op: "navigate", page: "foryou" }); },
+    navBrowse()    { this.send({ op: "navigate", page: "browse" }); },
+    navChart()     { this.send({ op: "navigate", page: "chart" }); },
+    navLibrary()   { this.send({ op: "navigate", page: "library" }); },
+    navCloud()     { this.send({ op: "navigate", page: "cloud" }); },
+    navHistory()   { this.send({ op: "navigate", page: "history" }); },
+    navSearch()    { this.send({ op: "navigate", page: "search" }); },
+    navSettings()  { this.send({ op: "navigate", page: "settings" }); },
+    refresh()      { this.send({ op: "refresh" }); },
+    toggleSidebar() { this.sidebarOpen = !this.sidebarOpen; },
+
+    openPlaylist(id) { this.send({ op: "openDetail", kind: "playlist", id: id }); },
+    openAlbum(id)    { this.send({ op: "openDetail", kind: "album", id: id }); },
+    openArtist(id)   { this.send({ op: "openDetail", kind: "artist", id: id }); },
+    openUser(id)     { this.send({ op: "openDetail", kind: "user", id: id }); },
+    openSelf()       { this.send({ op: "openSelf" }); },
+
+    /* ---- playback --------------------------------------------------- */
+    playHome(i)    { this.send({ op: "playFrom", source: "homeSongs", index: i }); },
+    playSearch(i)  { this.send({ op: "playFrom", source: "searchSongs", index: i }); },
+    playCloud(i)   { this.send({ op: "playFrom", source: "cloud", index: i }); },
+    playHistory(i) { this.send({ op: "playFrom", source: "history", index: i }); },
+    playDetail(i)  { this.send({ op: "playFrom", source: "detail", index: i }); },
+    playQueue(i)   { this.send({ op: "playFrom", source: "queue", index: i }); },
+    playAll()      { this.send({ op: "playAll" }); },
+
+    toggle()  { this.send({ op: "toggle" }); },
+    next()    { this.send({ op: "next" }); },
+    prev()    { this.send({ op: "prev" }); },
+    like()    { this.send({ op: "toggleLike" }); },
+
+    onSeek(value) {
+      const ratio = (value || 0) / 1000;
+      this.progressMs = ratio * 1000;
+      this.send({ op: "seek", ratio: ratio });
+    },
+    onVolume(value) {
+      this.volume = value;
+      this.send({ op: "volume", value: value });
+    },
+    cycleQuality() {
+      this.send({ op: "setQuality", value: (this.quality + 1) % 7 });
+    },
+    cycleRepeat() {
+      const order = ["sequential", "repeatAll", "repeatOne", "shuffle"];
+      let next = order[0];
+      for (let i = 0; i < order.length; i++) {
+        if (order[i] === this.repeat) {
+          next = order[(i + 1) % order.length];
+        }
+      }
+      this.send({ op: "setRepeat", value: next });
+    },
+
+    /* ---- search ----------------------------------------------------- */
+    onSearch(value) {
+      const keyword = (value || "").trim();
+      if (keyword !== "") {
+        this.send({ op: "search", keyword: keyword });
+      }
+    },
+    tabSong()     { this.send({ op: "searchTab", tab: "song" }); },
+    tabPlaylist() { this.send({ op: "searchTab", tab: "playlist" }); },
+    tabAlbum()    { this.send({ op: "searchTab", tab: "album" }); },
+    tabArtist()   { this.send({ op: "searchTab", tab: "artist" }); },
+    tabUser()     { this.send({ op: "searchTab", tab: "user" }); },
+
+    /* ---- drawer ----------------------------------------------------- */
+    openLyrics() { this.drawerOpen = true; this.drawerTab = "lyrics"; },
+    openQueue()  { this.drawerOpen = true; this.drawerTab = "queue"; },
+    closeDrawer() { this.drawerOpen = false; },
+
+    /* ---- account / settings ----------------------------------------- */
+    login()       { this.send({ op: "loginQr" }); },
+    closeLogin()  { this.loginOpen = false; },
+    logout()      { this.send({ op: "logout" }); },
+    toggleTheme() { this.send({ op: "toggleTheme" }); },
+    setZh()       { this.send({ op: "setLocale", value: "zh-CN" }); },
+    setEn()       { this.send({ op: "setLocale", value: "en-US" }); },
+
+    /* ---- formatting ------------------------------------------------- */
+    fmtCount(value) {
+      const n = value || 0;
+      if (n >= 100000000) { return (n / 100000000).toFixed(1) + " 亿"; }
+      if (n >= 10000) { return (n / 10000).toFixed(1) + " 万"; }
+      return "" + n;
+    },
+    navClass(active) { return active ? "navitem on" : "navitem"; },
+    tabClass(active) { return active ? "tab on" : "tab"; }
+  }
+}
+</script>
+
+<style scoped>
+  .shell {
+    flex: 1;
+    flex-direction: column;
+    gap: 0;
+    background: var(--bg);
+  }
+
+  /* ---- 侧边导航 ---- */
+  .body {
+    flex: 1;
+    flex-direction: row;
+    gap: 0;
+  }
+  .rail {
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 10px;
+    background: var(--bg-2);
+    transition: width 120ms ease;
+  }
+  .rail.wide { width: 232px; }
+  .rail.narrow { width: 64px; }
+  .brand {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px 14px 8px;
+    cursor: hand;
+  }
+  .brandmark {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: var(--fg-on-accent);
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .brandname {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--fg);
+  }
+  .navlist {
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+  }
+  .navitem {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    color: var(--fg-2);
+    cursor: hand;
+    transition: background 100ms ease;
+  }
+  .navitem:hover { background: var(--bg-3); }
+  .navitem.on {
+    background: var(--accent-selected);
+    color: var(--accent-text);
+  }
+  .navicon {
+    width: 22px;
+    font-size: 15px;
+    text-align: center;
+    color: var(--fg-3);
+  }
+  .navitem.on .navicon { color: var(--accent-text); }
+  .navlabel { font-size: 13px; }
+  .railfoot {
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 10px;
+  }
+  .account {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: var(--bg-3);
+    cursor: hand;
+  }
+  .avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 15px;
+    background: var(--bg-4);
+  }
+  .accountname { font-size: 12px; color: var(--fg); }
+  .vipbadge {
+    font-size: 10px;
+    color: var(--accent-text);
+    background: var(--accent-selected);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+
+  /* ---- 内容区 ---- */
+  .content {
+    flex: 1;
+    flex-direction: column;
+    gap: 0;
+    background: var(--bg);
+  }
+  .topbar {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 26px 8px 26px;
+  }
+  .search {
+    width: 320px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 17px;
+    background: var(--bg-2);
+    color: var(--fg);
+    font-size: 13px;
+  }
+  .grow { flex: 1; }
+  .iconbtn {
+    width: 34px;
+    height: 34px;
+    border-radius: 17px;
+    background: var(--bg-2);
+    color: var(--fg-2);
+    font-size: 14px;
+    text-align: center;
+    cursor: hand;
+  }
+  .iconbtn:hover { background: var(--bg-3); color: var(--fg); }
+
+  ScrollView { flex: 1; }
+  .page {
+    flex-direction: column;
+    gap: 18px;
+    padding: 8px 26px 28px 26px;
+  }
+
+  .hero {
+    flex-direction: column;
+    gap: 6px;
+    padding: 22px 24px;
+    border-radius: 14px;
+    background: var(--bg-2);
+  }
+  .herotitle {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--fg);
+  }
+  .herosub {
+    font-size: 13px;
+    color: var(--fg-3);
+  }
+
+  .section { flex-direction: column; gap: 10px; }
+  .sectionhead {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+  .sectiontitle {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--fg);
+  }
+  .sectionlink {
+    font-size: 12px;
+    color: var(--fg-3);
+    cursor: hand;
+  }
+
+  .grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .card {
+    width: 168px;
+    flex-direction: column;
+    gap: 7px;
+    padding: 8px;
+    border-radius: 12px;
+    background: var(--card-bg);
+    cursor: hand;
+    transition: background 100ms ease;
+  }
+  .card:hover { background: var(--bg-3); }
+  .cardcover {
+    width: 152px;
+    height: 152px;
+    border-radius: 9px;
+    background: var(--bg-4);
+  }
+  .cardname {
+    font-size: 12px;
+    color: var(--fg);
+  }
+  .cardmeta {
+    font-size: 11px;
+    color: var(--fg-3);
+  }
+
+  .list { flex-direction: column; gap: 1px; }
+  .trow {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: hand;
+  }
+  .trow:hover { background: var(--bg-2); }
+  .tnum {
+    width: 26px;
+    font-size: 12px;
+    color: var(--fg-4);
+    text-align: center;
+  }
+  .tcover {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    background: var(--bg-4);
+  }
+  .tmain { flex: 1; flex-direction: column; gap: 3px; }
+  .tname { font-size: 13px; color: var(--fg); }
+  .tsub { font-size: 11px; color: var(--fg-3); }
+  .talbum {
+    width: 180px;
+    font-size: 11px;
+    color: var(--fg-3);
+    white-space: nowrap;
+  }
+  .tdur {
+    width: 52px;
+    font-size: 11px;
+    color: var(--fg-4);
+    text-align: right;
+  }
+  .texplicit {
+    font-size: 9px;
+    color: var(--fg-3);
+    background: var(--bg-4);
+    border-radius: 3px;
+    padding: 1px 4px;
+  }
+
+  /* ---- 详情页 ---- */
+  .detailhead {
+    flex-direction: row;
+    gap: 22px;
+    padding: 18px 0 6px 0;
+  }
+  .detailcover {
+    width: 180px;
+    height: 180px;
+    border-radius: 14px;
+    background: var(--bg-4);
+  }
+  .detailinfo {
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 6px;
+  }
+  .detailkind {
+    font-size: 11px;
+    color: var(--accent-text);
+    background: var(--accent-selected);
+    border-radius: 4px;
+    padding: 2px 8px;
+  }
+  .detailtitle {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--fg);
+  }
+  .detailsub { font-size: 13px; color: var(--fg-2); }
+  .detailmeta { font-size: 12px; color: var(--fg-3); }
+  .detaildesc { font-size: 12px; color: var(--fg-3); }
+  .actions { flex-direction: row; gap: 10px; padding-top: 6px; }
+
+  .primary {
+    padding: 8px 20px;
+    border-radius: 18px;
+    background: var(--accent);
+    color: var(--fg-on-accent);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: hand;
+  }
+  .primary:hover { background: var(--accent-hover); }
+  .ghost {
+    padding: 8px 18px;
+    border-radius: 18px;
+    background: var(--bg-2);
+    color: var(--fg-2);
+    font-size: 13px;
+    cursor: hand;
+  }
+  .ghost:hover { background: var(--bg-3); }
+
+  /* ---- 标签栏 ---- */
+  .tabs {
+    flex-direction: row;
+    gap: 8px;
+    padding: 4px 0 2px 0;
+  }
+  .tab {
+    padding: 6px 16px;
+    border-radius: 15px;
+    background: var(--bg-2);
+    color: var(--fg-3);
+    font-size: 12px;
+    cursor: hand;
+  }
+  .tab.on {
+    background: var(--accent-selected);
+    color: var(--accent-text);
+  }
+
+  /* ---- 播放条 ---- */
+  .playbar {
+    flex-direction: column;
+    gap: 0;
+    padding: 4px 20px 10px 20px;
+    background: var(--bg-2);
+  }
+  .seekrow {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+  .seek {
+    flex: 1;
+    height: 18px;
+  }
+  .time {
+    width: 44px;
+    font-size: 10px;
+    color: var(--fg-4);
+    text-align: center;
+  }
+  .controls {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    padding-top: 2px;
+  }
+  .npcover {
+    width: 52px;
+    height: 52px;
+    border-radius: 8px;
+    background: var(--bg-4);
+  }
+  .npinfo {
+    width: 210px;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .npname { font-size: 13px; color: var(--fg); }
+  .npartist { font-size: 11px; color: var(--fg-3); white-space: nowrap; }
+  .transport {
+    flex: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  .tbtn {
+    width: 34px;
+    height: 34px;
+    border-radius: 17px;
+    color: var(--fg-2);
+    font-size: 13px;
+    text-align: center;
+    cursor: hand;
+  }
+  .tbtn:hover { background: var(--bg-3); color: var(--fg); }
+  .playbtn {
+    width: 42px;
+    height: 42px;
+    border-radius: 21px;
+    background: var(--accent);
+    color: var(--fg-on-accent);
+    font-size: 15px;
+    text-align: center;
+    cursor: hand;
+  }
+  .playbtn:hover { background: var(--accent-hover); }
+  .sidecontrols {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+  .vol {
+    width: 90px;
+    height: 16px;
+  }
+  .quality {
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--bg-3);
+    color: var(--fg-3);
+    font-size: 11px;
+    cursor: hand;
+  }
+
+  /* ---- 右侧抽屉 ---- */
+  .drawer {
+    width: 330px;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 18px;
+    background: var(--bg-2);
+  }
+  .drawerhead {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+  .drawertitle {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--fg);
+    flex: 1;
+  }
+  .drawercover {
+    width: 130px;
+    height: 130px;
+    border-radius: 12px;
+    background: var(--bg-4);
+  }
+  .lyrics { flex-direction: column; gap: 9px; padding: 10px 0; }
+  .lyricline { font-size: 13px; color: var(--fg-3); }
+  .lyricline.on {
+    color: var(--accent-text);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .lyrictr { font-size: 11px; color: var(--fg-4); }
+  .queueitem {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 6px;
+    border-radius: 6px;
+    cursor: hand;
+  }
+  .queueitem:hover { background: var(--bg-3); }
+  .queuename {
+    font-size: 12px;
+    color: var(--fg);
+    flex: 1;
+    white-space: nowrap;
+  }
+
+  /* ---- 登录 ---- */
+  .loginpane {
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+  .logincard {
+    width: 320px;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 26px;
+    border-radius: 16px;
+    background: var(--card-bg);
+  }
+  .logintitle { font-size: 17px; font-weight: 600; color: var(--fg); }
+  .qrimg {
+    width: 210px;
+    height: 210px;
+    border-radius: 10px;
+    background: var(--bg-4);
+  }
+  .qrstatus { font-size: 12px; color: var(--fg-3); }
+
+  /* ---- 设置 ---- */
+  .settingrow {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--card-bg);
+  }
+  .settinglabel { width: 160px; font-size: 13px; color: var(--fg); }
+  .settingvalue { flex: 1; font-size: 12px; color: var(--fg-3); }
+
+  .empty {
+    padding: 40px;
+    font-size: 13px;
+    color: var(--fg-4);
+    text-align: center;
+  }
+</style>
+
+<template>
+  <div class="shell">
+    <TitleBar title="Cirrus"/>
+
+    <div class="body">
+      <div :class="sidebarOpen ? 'rail wide' : 'rail narrow'">
+        <div class="brand" @click="toggleSidebar">
+          <label class="brandmark">C</label>
+          <label class="brandname" v-if="sidebarOpen">Cirrus</label>
+        </div>
+
+        <div class="navlist">
+          <div :class="navClass(page === 'foryou')" @click="navForYou">
+            <label class="navicon">◎</label>
+            <label class="navlabel" v-if="sidebarOpen">{{ $t('nav.foryou') }}</label>
+          </div>
+          <div :class="navClass(page === 'search')" @click="navSearch">
+            <label class="navicon">⌕</label>
+            <label class="navlabel" v-if="sidebarOpen">{{ $t('nav.search') }}</label>
+          </div>
+          <div :class="navClass(page === 'browse')" @click="navBrowse">
+            <label class="navicon">▤</label>
+            <label class="navlabel" v-if="sidebarOpen">{{ $t('nav.browse') }}</label>
+          </div>
+          <div :class="navClass(page === 'chart')" @click="navChart">
+            <label class="navicon">▲</label>
+            <label class="navlabel" v-if="sidebarOpen">{{ $t('nav.chart') }}</label>
+          </div>
+          <div :class="navClass(page === 'library')" @click="navLibrary">
+            <label class="navicon">♥</label>
+            <label class="navlabel" v-if="sidebarOpen">{{ $t('nav.library') }}</label>
+          </div>
+          <div :class="navClass(page === 'cloud')" @click="navCloud">
+            <label class="navicon">☁</label>
+            <label class="navlabel" v-if="sidebarOpen">{{ $t('nav.cloud') }}</label>
+          </div>
+          <div :class="navClass(page === 'history')" @click="navHistory">
+            <label class="navicon">↻</label>
+            <label class="navlabel" v-if="sidebarOpen">{{ $t('nav.history') }}</label>
+          </div>
+        </div>
+
+        <div class="railfoot">
+          <div class="navitem" @click="openLyrics">
+            <label class="navicon">≡</label>
+            <label class="navlabel" v-if="sidebarOpen">{{ $t('nav.lyrics') }}</label>
+          </div>
+          <div :class="navClass(page === 'settings')" @click="navSettings">
+            <label class="navicon">⚙</label>
+            <label class="navlabel" v-if="sidebarOpen">{{ $t('nav.settings') }}</label>
+          </div>
+          <div class="account" v-if="loggedIn" @click="openSelf">
+            <img class="avatar" :src="userAvatar"/>
+            <label class="accountname" v-if="sidebarOpen">{{ userName }}</label>
+          </div>
+          <div class="navitem" v-else @click="login">
+            <label class="navicon">＋</label>
+            <label class="navlabel" v-if="sidebarOpen">{{ $t('nav.login') }}</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="topbar">
+          <input class="search" type="text" :value="searchKeyword"
+                 :placeholder="$t('search.placeholder')" @change="onSearch($event)"/>
+          <label class="grow">{{ page === 'detail' ? detailTitle : $t(pageTitleKey) }}</label>
+          <div class="iconbtn" @click="refresh">⟳</div>
+          <div class="iconbtn" @click="toggleTheme">◐</div>
+        </div>
+
+        <div class="loginpane" v-if="loginOpen">
+          <div class="logincard">
+            <label class="logintitle">{{ $t('login.title') }}</label>
+            <img class="qrimg" :src="qrImage" v-if="qrReady"/>
+            <label class="qrstatus">{{ qrStatus }}</label>
+            <div class="actions">
+              <div class="ghost" @click="login">{{ $t('login.refresh') }}</div>
+              <div class="ghost" @click="closeLogin">{{ $t('login.later') }}</div>
+            </div>
+          </div>
+        </div>
+
+        <ScrollView class="scroll" v-if="!loginOpen && page === 'foryou'">
+          <div class="page">
+            <div class="hero">
+              <label class="herotitle">{{ $t('nav.foryou') }}</label>
+              <label class="herosub">{{ $t('foryou.subtitle') }}</label>
+            </div>
+
+            <div class="section">
+              <div class="sectionhead">
+                <label class="sectiontitle">{{ $t('section.recommend') }}</label>
+                <label class="sectionlink" @click="navBrowse">{{ $t('section.viewall') }}</label>
+              </div>
+              <div class="grid">
+                <div class="card" v-for="p in homePlaylists" @click="openPlaylist(p.id)">
+                  <img class="cardcover" :src="p.cover"/>
+                  <label class="cardname">{{ p.name }}</label>
+                  <label class="cardmeta">{{ fmtCount(p.playCount) }} {{ $t('unit.plays') }}</label>
+                </div>
+              </div>
+              <label class="empty" v-if="homePlaylists.length === 0">{{ $t('loading.playlists') }}</label>
+            </div>
+
+            <div class="section">
+              <div class="sectionhead">
+                <label class="sectiontitle">{{ $t('section.newmusic') }}</label>
+              </div>
+              <div class="list">
+                <div class="trow" v-for="(t, i) in homeNewSongs" @click="playHome(i)">
+                  <label class="tnum">{{ i + 1 }}</label>
+                  <img class="tcover" :src="t.cover"/>
+                  <div class="tmain">
+                    <label class="tname">{{ t.name }}</label>
+                    <label class="tsub">{{ t.artists }}</label>
+                  </div>
+                  <label class="talbum">{{ t.album }}</label>
+                  <label class="texplicit" v-if="t.explicit">E</label>
+                  <label class="tdur">{{ t.durationText }}</label>
+                </div>
+              </div>
+              <label class="empty" v-if="homeNewSongs.length === 0">{{ $t('loading.songs') }}</label>
+            </div>
+          </div>
+        </ScrollView>
+
+        <ScrollView class="scroll" v-if="!loginOpen && page === 'browse'">
+          <div class="page">
+            <label class="sectiontitle">{{ $t('section.discover') }}</label>
+            <div class="grid">
+              <div class="card" v-for="p in homePlaylists" @click="openPlaylist(p.id)">
+                <img class="cardcover" :src="p.cover"/>
+                <label class="cardname">{{ p.name }}</label>
+                <label class="cardmeta">{{ fmtCount(p.playCount) }} {{ $t('unit.plays') }}</label>
+              </div>
+            </div>
+            <label class="empty" v-if="homePlaylists.length === 0">{{ $t('state.loading') }}</label>
+          </div>
+        </ScrollView>
+
+        <ScrollView class="scroll" v-if="!loginOpen && page === 'chart'">
+          <div class="page">
+            <label class="sectiontitle">{{ $t('section.charts') }}</label>
+            <div class="grid">
+              <div class="card" v-for="p in charts" @click="openPlaylist(p.id)">
+                <img class="cardcover" :src="p.cover"/>
+                <label class="cardname">{{ p.name }}</label>
+                <label class="cardmeta">{{ p.trackCount }} {{ $t('unit.tracks') }}</label>
+              </div>
+            </div>
+            <label class="empty" v-if="charts.length === 0">{{ $t('loading.charts') }}</label>
+          </div>
+        </ScrollView>
+
+        <ScrollView class="scroll" v-if="!loginOpen && page === 'library'">
+          <div class="page">
+            <label class="sectiontitle">{{ $t('section.mine') }}</label>
+            <div class="grid">
+              <div class="card" v-for="p in libraryPlaylists" @click="openPlaylist(p.id)">
+                <img class="cardcover" :src="p.cover"/>
+                <label class="cardname">{{ p.name }}</label>
+                <label class="cardmeta">{{ p.trackCount }} {{ $t('unit.tracks') }}</label>
+              </div>
+            </div>
+            <label class="empty" v-if="!loggedIn">{{ $t('state.nologin') }}</label>
+            <label class="empty" v-if="loggedIn && libraryPlaylists.length === 0">{{ $t('state.loading') }}</label>
+          </div>
+        </ScrollView>
+
+        <ScrollView class="scroll" v-if="!loginOpen && page === 'cloud'">
+          <div class="page">
+            <label class="sectiontitle">{{ $t('section.cloud') }}</label>
+            <div class="list">
+              <div class="trow" v-for="(t, i) in cloudTracks" @click="playCloud(i)">
+                <label class="tnum">{{ i + 1 }}</label>
+                <img class="tcover" :src="t.cover"/>
+                <div class="tmain">
+                  <label class="tname">{{ t.name }}</label>
+                  <label class="tsub">{{ t.artists }}</label>
+                </div>
+                <label class="tdur">{{ t.durationText }}</label>
+              </div>
+            </div>
+            <label class="empty" v-if="!loggedIn">{{ $t('state.nologin') }}</label>
+            <label class="empty" v-if="loggedIn && cloudTracks.length === 0">{{ $t('cloud.empty') }}</label>
+          </div>
+        </ScrollView>
+
+        <ScrollView class="scroll" v-if="!loginOpen && page === 'history'">
+          <div class="page">
+            <label class="sectiontitle">{{ $t('section.recent') }}</label>
+            <div class="list">
+              <div class="trow" v-for="(t, i) in historyTracks" @click="playHistory(i)">
+                <label class="tnum">{{ i + 1 }}</label>
+                <img class="tcover" :src="t.cover"/>
+                <div class="tmain">
+                  <label class="tname">{{ t.name }}</label>
+                  <label class="tsub">{{ t.artists }}</label>
+                </div>
+                <label class="tdur">{{ t.durationText }}</label>
+              </div>
+            </div>
+            <label class="empty" v-if="!loggedIn">{{ $t('state.nologin') }}</label>
+            <label class="empty" v-if="loggedIn && historyTracks.length === 0">{{ $t('history.empty') }}</label>
+          </div>
+        </ScrollView>
+
+        <ScrollView class="scroll" v-if="!loginOpen && page === 'search'">
+          <div class="page">
+            <label class="sectiontitle">{{ searchKeyword === "" ? $t('nav.search') : "“" + searchKeyword + "”" + $t('search.results_suffix') }}</label>
+            <div class="tabs">
+              <div :class="tabClass(searchTab === 'song')" @click="tabSong">{{ $t('tab.song') }}</div>
+              <div :class="tabClass(searchTab === 'playlist')" @click="tabPlaylist">{{ $t('tab.playlist') }}</div>
+              <div :class="tabClass(searchTab === 'album')" @click="tabAlbum">{{ $t('tab.album') }}</div>
+              <div :class="tabClass(searchTab === 'artist')" @click="tabArtist">{{ $t('tab.artist') }}</div>
+              <div :class="tabClass(searchTab === 'user')" @click="tabUser">{{ $t('tab.user') }}</div>
+            </div>
+
+            <div class="list" v-if="searchTab === 'song'">
+              <div class="trow" v-for="(t, i) in searchSongs" @click="playSearch(i)">
+                <label class="tnum">{{ i + 1 }}</label>
+                <img class="tcover" :src="t.cover"/>
+                <div class="tmain">
+                  <label class="tname">{{ t.name }}</label>
+                  <label class="tsub">{{ t.artists }}</label>
+                </div>
+                <label class="talbum">{{ t.album }}</label>
+                <label class="tdur">{{ t.durationText }}</label>
+              </div>
+            </div>
+
+            <div class="grid" v-if="searchTab === 'playlist'">
+              <div class="card" v-for="p in searchPlaylists" @click="openPlaylist(p.id)">
+                <img class="cardcover" :src="p.cover"/>
+                <label class="cardname">{{ p.name }}</label>
+                <label class="cardmeta">{{ fmtCount(p.playCount) }} {{ $t('unit.plays') }}</label>
+              </div>
+            </div>
+
+            <div class="grid" v-if="searchTab === 'album'">
+              <div class="card" v-for="a in searchAlbums" @click="openAlbum(a.id)">
+                <img class="cardcover" :src="a.cover"/>
+                <label class="cardname">{{ a.name }}</label>
+                <label class="cardmeta">{{ a.artist }}</label>
+              </div>
+            </div>
+
+            <div class="grid" v-if="searchTab === 'artist'">
+              <div class="card" v-for="a in searchArtists" @click="openArtist(a.id)">
+                <img class="cardcover" :src="a.cover"/>
+                <label class="cardname">{{ a.name }}</label>
+                <label class="cardmeta">{{ fmtCount(a.fanCount) }} {{ $t('unit.fans') }}</label>
+              </div>
+            </div>
+
+            <div class="grid" v-if="searchTab === 'user'">
+              <div class="card" v-for="u in searchUsers" @click="openUser(u.id)">
+                <img class="cardcover" :src="u.avatar"/>
+                <label class="cardname">{{ u.name }}</label>
+                <label class="cardmeta">{{ fmtCount(u.followers) }} {{ $t('unit.fans') }}</label>
+              </div>
+            </div>
+
+            <label class="empty" v-if="searchKeyword === ''">{{ $t('search.hint') }}</label>
+          </div>
+        </ScrollView>
+
+        <ScrollView class="scroll" v-if="!loginOpen && page === 'detail'">
+          <div class="page">
+            <div class="detailhead">
+              <img class="detailcover" :src="detailCover"/>
+              <div class="detailinfo">
+                <label class="detailkind">{{ $t('tab.' + detailKind) }}</label>
+                <label class="detailtitle">{{ detailTitle }}</label>
+                <label class="detailsub">{{ detailSubtitle }}</label>
+                <label class="detailmeta">{{ detailMeta }}</label>
+                <label class="detaildesc" v-if="detailDesc !== ''">{{ detailDesc }}</label>
+                <div class="actions" v-if="hasDetailTracks">
+                  <div class="primary" @click="playAll">▶ {{ $t('action.playall') }}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="list" v-if="hasDetailTracks">
+              <div class="trow" v-for="(t, i) in detailTracks" @click="playDetail(i)">
+                <label class="tnum">{{ i + 1 }}</label>
+                <img class="tcover" :src="t.cover"/>
+                <div class="tmain">
+                  <label class="tname">{{ t.name }}</label>
+                  <label class="tsub">{{ t.artists }}</label>
+                </div>
+                <label class="talbum">{{ t.album }}</label>
+                <label class="tdur">{{ t.durationText }}</label>
+              </div>
+            </div>
+
+            <div class="grid" v-if="hasDetailPlaylists">
+              <div class="card" v-for="p in detailPlaylists" @click="openPlaylist(p.id)">
+                <img class="cardcover" :src="p.cover"/>
+                <label class="cardname">{{ p.name }}</label>
+                <label class="cardmeta">{{ p.trackCount }} {{ $t('unit.tracks') }}</label>
+              </div>
+            </div>
+
+            <label class="empty" v-if="!hasDetailTracks && !hasDetailPlaylists">{{ $t('state.loading') }}</label>
+          </div>
+        </ScrollView>
+
+        <ScrollView class="scroll" v-if="!loginOpen && page === 'settings'">
+          <div class="page">
+            <label class="sectiontitle">{{ $t('nav.settings') }}</label>
+
+            <div class="settingrow">
+              <label class="settinglabel">{{ $t('settings.appearance') }}</label>
+              <label class="settingvalue">{{ theme === "dark" ? $t('settings.dark') : $t('settings.light') }}</label>
+              <div class="ghost" @click="toggleTheme">{{ $t('action.switch') }}</div>
+            </div>
+
+            <div class="settingrow">
+              <label class="settinglabel">{{ $t('settings.quality') }}</label>
+              <label class="settingvalue">{{ $t(qualityLabel) }}</label>
+              <div class="ghost" @click="cycleQuality">{{ $t('action.switch') }}</div>
+            </div>
+
+            <div class="settingrow">
+              <label class="settinglabel">{{ $t('settings.mode') }}</label>
+              <label class="settingvalue">{{ $t(repeatLabel) }}</label>
+              <div class="ghost" @click="cycleRepeat">{{ $t('action.switch') }}</div>
+            </div>
+
+            <div class="settingrow">
+              <label class="settinglabel">{{ $t('settings.account') }}</label>
+              <label class="settingvalue">{{ loggedIn ? userName : $t('settings.notLoggedIn') }}</label>
+              <div class="ghost" v-if="loggedIn" @click="logout">{{ $t('action.logout') }}</div>
+              <div class="ghost" v-else @click="login">{{ $t('login.scan_short') }}</div>
+            </div>
+
+            <div class="settingrow">
+              <label class="settinglabel">{{ $t('settings.about') }}</label>
+              <label class="settingvalue">Cirrus {{ appVersion }} · Rust + Core UI · {{ $t('about.reference') }} v0.1</label>
+            </div>
+          </div>
+        </ScrollView>
+      </div>
+
+      <div class="drawer" v-if="drawerOpen">
+        <div class="drawerhead">
+          <label class="drawertitle">{{ drawerTab === "lyrics" ? $t('drawer.nowplaying') : $t('drawer.queue') }}</label>
+          <div class="iconbtn" @click="closeDrawer">✕</div>
+        </div>
+
+        <img class="drawercover" :src="trackCover"/>
+        <label class="detailtitle">{{ trackName }}</label>
+        <label class="detailsub">{{ trackArtists }}</label>
+
+        <div class="tabs">
+          <div :class="tabClass(drawerTab === 'lyrics')" @click="openLyrics">{{ $t('nav.lyrics') }}</div>
+          <div :class="tabClass(drawerTab === 'queue')" @click="openQueue">{{ $t('drawer.queue') }} {{ queue.length }}</div>
+        </div>
+
+        <ScrollView class="scroll" v-if="drawerTab === 'lyrics'">
+          <div class="lyrics">
+            <div v-for="(line, i) in visibleLyrics">
+              <label :class="i === sliceActive ? 'lyricline on' : 'lyricline'">{{ line.text }}</label>
+              <label class="lyrictr" v-if="line.tr !== ''">{{ line.tr }}</label>
+            </div>
+            <label class="empty" v-if="!hasLyrics">{{ $t('drawer.nolyrics') }}</label>
+          </div>
+        </ScrollView>
+
+        <ScrollView class="scroll" v-if="drawerTab === 'queue'">
+          <div class="lyrics">
+            <div class="queueitem" v-for="(t, i) in queue" @click="playQueue(i)">
+              <label class="queuename">{{ t.name }}</label>
+              <label class="tsub">{{ t.artists }}</label>
+            </div>
+          </div>
+        </ScrollView>
+      </div>
+    </div>
+
+    <div class="playbar">
+      <div class="seekrow">
+        <label class="time">{{ positionText }}</label>
+        <input class="seek" type="range" min="0" max="1000" :value="progressMs" @change="onSeek($event)"/>
+        <label class="time">{{ durationText }}</label>
+      </div>
+
+      <div class="controls">
+        <img class="npcover" :src="trackCover"/>
+        <div class="npinfo">
+          <label class="npname">{{ hasTrack ? trackName : $t('state.nothing') }}</label>
+          <label class="npartist">{{ trackArtists }}</label>
+        </div>
+
+        <div class="transport">
+          <div class="tbtn" @click="like">{{ trackLiked ? "♥" : "♡" }}</div>
+          <div class="tbtn" @click="prev">◀◀</div>
+          <div class="playbtn" @click="toggle">{{ playing ? "▮▮" : "▶" }}</div>
+          <div class="tbtn" @click="next">▶▶</div>
+          <div class="tbtn" @click="cycleRepeat">↻</div>
+        </div>
+
+        <div class="sidecontrols">
+          <div class="quality" @click="cycleQuality">{{ $t(qualityLabel) }}</div>
+          <div class="iconbtn" @click="openQueue">☰</div>
+          <input class="vol" type="range" min="0" max="100" :value="volume" @change="onVolume($event)"/>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

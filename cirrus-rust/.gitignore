@@ -1,0 +1,13 @@
+# build artefacts
+target/
+Cargo.lock.bak
+
+# vendored native SDK drops in here
+vendor/core-ui/lib/core-ui.lib
+vendor/core-ui/lib/core-ui.dll
+
+# local output
+out/
+*.pdb
+*.ilk
+*.exp

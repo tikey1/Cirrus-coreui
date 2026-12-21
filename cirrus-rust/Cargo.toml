@@ -1,0 +1,32 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/core-ui-sys",
+    "crates/core-ui",
+    "crates/cirrus-net",
+    "crates/cirrus-player",
+    "crates/cirrus-app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "Apache-2.0"
+repository = "https://github.com/brandonw3612/Cirrus"
+
+[workspace.dependencies]
+core-ui-sys = { path = "crates/core-ui-sys" }
+core-ui = { path = "crates/core-ui" }
+cirrus-net = { path = "crates/cirrus-net" }
+cirrus-player = { path = "crates/cirrus-player" }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
