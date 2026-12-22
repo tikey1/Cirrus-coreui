@@ -205,8 +205,8 @@ export default {
       if (n >= 10000) { return (n / 10000).toFixed(1) + " 万"; }
       return "" + n;
     },
-    navClass(active) { return active ? "navitem on" : "navitem"; },
-    tabClass(active) { return active ? "tab on" : "tab"; }
+    navClass(active) { return active ? "on" : ""; },
+    tabClass(active) { return active ? "on" : ""; }
   }
 }
 </script>
@@ -233,7 +233,6 @@ export default {
     transition: width 120ms ease;
   }
   .rail.wide { width: 232px; }
-  .rail.narrow { width: 64px; }
   .brand {
     flex-direction: row;
     align-items: center;
@@ -348,7 +347,6 @@ export default {
   }
   .iconbtn:hover { background: var(--bg-3); color: var(--fg); }
 
-  ScrollView { flex: 1; }
   .page {
     flex-direction: column;
     gap: 18px;
@@ -392,10 +390,12 @@ export default {
   .grid {
     flex-direction: row;
     flex-wrap: wrap;
+    flex-wrap: wrap;
     gap: 14px;
   }
   .card {
     width: 168px;
+    flex-shrink: 0;
     flex-direction: column;
     gap: 7px;
     padding: 8px;
@@ -443,7 +443,7 @@ export default {
     background: var(--bg-4);
   }
   .tmain { flex: 1; flex-direction: column; gap: 3px; }
-  .tname { font-size: 13px; color: var(--fg); }
+  .tname { flex: 1; font-size: 13px; color: var(--fg); }
   .tsub { font-size: 11px; color: var(--fg-3); }
   .talbum {
     width: 180px;
@@ -726,38 +726,38 @@ export default {
     <TitleBar title="Cirrus"/>
 
     <div class="body">
-      <div :class="sidebarOpen ? 'rail wide' : 'rail narrow'">
+      <div class="rail wide">
         <div class="brand" @click="toggleSidebar">
           <label class="brandmark">C</label>
           <label class="brandname" v-if="sidebarOpen">Cirrus</label>
         </div>
 
         <div class="navlist">
-          <div :class="navClass(page === 'foryou')" @click="navForYou">
+          <div class="navitem" :class="navClass(page === 'foryou')" @click="navForYou">
             <label class="navicon">◎</label>
             <label class="navlabel" v-if="sidebarOpen">{{ $t('nav.foryou') }}</label>
           </div>
-          <div :class="navClass(page === 'search')" @click="navSearch">
+          <div class="navitem" :class="navClass(page === 'search')" @click="navSearch">
             <label class="navicon">⌕</label>
             <label class="navlabel" v-if="sidebarOpen">{{ $t('nav.search') }}</label>
           </div>
-          <div :class="navClass(page === 'browse')" @click="navBrowse">
+          <div class="navitem" :class="navClass(page === 'browse')" @click="navBrowse">
             <label class="navicon">▤</label>
             <label class="navlabel" v-if="sidebarOpen">{{ $t('nav.browse') }}</label>
           </div>
-          <div :class="navClass(page === 'chart')" @click="navChart">
+          <div class="navitem" :class="navClass(page === 'chart')" @click="navChart">
             <label class="navicon">▲</label>
             <label class="navlabel" v-if="sidebarOpen">{{ $t('nav.chart') }}</label>
           </div>
-          <div :class="navClass(page === 'library')" @click="navLibrary">
+          <div class="navitem" :class="navClass(page === 'library')" @click="navLibrary">
             <label class="navicon">♥</label>
             <label class="navlabel" v-if="sidebarOpen">{{ $t('nav.library') }}</label>
           </div>
-          <div :class="navClass(page === 'cloud')" @click="navCloud">
+          <div class="navitem" :class="navClass(page === 'cloud')" @click="navCloud">
             <label class="navicon">☁</label>
             <label class="navlabel" v-if="sidebarOpen">{{ $t('nav.cloud') }}</label>
           </div>
-          <div :class="navClass(page === 'history')" @click="navHistory">
+          <div class="navitem" :class="navClass(page === 'history')" @click="navHistory">
             <label class="navicon">↻</label>
             <label class="navlabel" v-if="sidebarOpen">{{ $t('nav.history') }}</label>
           </div>
@@ -768,7 +768,7 @@ export default {
             <label class="navicon">≡</label>
             <label class="navlabel" v-if="sidebarOpen">{{ $t('nav.lyrics') }}</label>
           </div>
-          <div :class="navClass(page === 'settings')" @click="navSettings">
+          <div class="navitem" :class="navClass(page === 'settings')" @click="navSettings">
             <label class="navicon">⚙</label>
             <label class="navlabel" v-if="sidebarOpen">{{ $t('nav.settings') }}</label>
           </div>
@@ -792,7 +792,7 @@ export default {
           <div class="iconbtn" @click="toggleTheme">◐</div>
         </div>
 
-        <div class="loginpane" v-if="loginOpen">
+        <div class="loginpane" v-show="loginOpen">
           <div class="logincard">
             <label class="logintitle">{{ $t('login.title') }}</label>
             <img class="qrimg" :src="qrImage" v-if="qrReady"/>
@@ -804,7 +804,7 @@ export default {
           </div>
         </div>
 
-        <ScrollView class="scroll" v-if="!loginOpen && page === 'foryou'">
+        <div class="scroll" v-show="page === 'foryou'" style="flex: 1; overflow: hidden;">
           <div class="page">
             <div class="hero">
               <label class="herotitle">{{ $t('nav.foryou') }}</label>
@@ -846,9 +846,9 @@ export default {
               <label class="empty" v-if="homeNewSongs.length === 0">{{ $t('loading.songs') }}</label>
             </div>
           </div>
-        </ScrollView>
+        </div>
 
-        <ScrollView class="scroll" v-if="!loginOpen && page === 'browse'">
+        <div class="scroll" v-show="page === 'browse'" style="flex: 1; overflow: hidden;">
           <div class="page">
             <label class="sectiontitle">{{ $t('section.discover') }}</label>
             <div class="grid">
@@ -860,9 +860,9 @@ export default {
             </div>
             <label class="empty" v-if="homePlaylists.length === 0">{{ $t('state.loading') }}</label>
           </div>
-        </ScrollView>
+        </div>
 
-        <ScrollView class="scroll" v-if="!loginOpen && page === 'chart'">
+        <div class="scroll" v-show="page === 'chart'" style="flex: 1; overflow: hidden;">
           <div class="page">
             <label class="sectiontitle">{{ $t('section.charts') }}</label>
             <div class="grid">
@@ -874,9 +874,9 @@ export default {
             </div>
             <label class="empty" v-if="charts.length === 0">{{ $t('loading.charts') }}</label>
           </div>
-        </ScrollView>
+        </div>
 
-        <ScrollView class="scroll" v-if="!loginOpen && page === 'library'">
+        <div class="scroll" v-show="page === 'library'" style="flex: 1; overflow: hidden;">
           <div class="page">
             <label class="sectiontitle">{{ $t('section.mine') }}</label>
             <div class="grid">
@@ -889,9 +889,9 @@ export default {
             <label class="empty" v-if="!loggedIn">{{ $t('state.nologin') }}</label>
             <label class="empty" v-if="loggedIn && libraryPlaylists.length === 0">{{ $t('state.loading') }}</label>
           </div>
-        </ScrollView>
+        </div>
 
-        <ScrollView class="scroll" v-if="!loginOpen && page === 'cloud'">
+        <div class="scroll" v-show="page === 'cloud'" style="flex: 1; overflow: hidden;">
           <div class="page">
             <label class="sectiontitle">{{ $t('section.cloud') }}</label>
             <div class="list">
@@ -908,9 +908,9 @@ export default {
             <label class="empty" v-if="!loggedIn">{{ $t('state.nologin') }}</label>
             <label class="empty" v-if="loggedIn && cloudTracks.length === 0">{{ $t('cloud.empty') }}</label>
           </div>
-        </ScrollView>
+        </div>
 
-        <ScrollView class="scroll" v-if="!loginOpen && page === 'history'">
+        <div class="scroll" v-show="page === 'history'" style="flex: 1; overflow: hidden;">
           <div class="page">
             <label class="sectiontitle">{{ $t('section.recent') }}</label>
             <div class="list">
@@ -927,17 +927,17 @@ export default {
             <label class="empty" v-if="!loggedIn">{{ $t('state.nologin') }}</label>
             <label class="empty" v-if="loggedIn && historyTracks.length === 0">{{ $t('history.empty') }}</label>
           </div>
-        </ScrollView>
+        </div>
 
-        <ScrollView class="scroll" v-if="!loginOpen && page === 'search'">
+        <div class="scroll" v-show="page === 'search'" style="flex: 1; overflow: hidden;">
           <div class="page">
             <label class="sectiontitle">{{ searchKeyword === "" ? $t('nav.search') : "“" + searchKeyword + "”" + $t('search.results_suffix') }}</label>
             <div class="tabs">
-              <div :class="tabClass(searchTab === 'song')" @click="tabSong">{{ $t('tab.song') }}</div>
-              <div :class="tabClass(searchTab === 'playlist')" @click="tabPlaylist">{{ $t('tab.playlist') }}</div>
-              <div :class="tabClass(searchTab === 'album')" @click="tabAlbum">{{ $t('tab.album') }}</div>
-              <div :class="tabClass(searchTab === 'artist')" @click="tabArtist">{{ $t('tab.artist') }}</div>
-              <div :class="tabClass(searchTab === 'user')" @click="tabUser">{{ $t('tab.user') }}</div>
+              <div class="tab" :class="tabClass(searchTab === 'song')" @click="tabSong">{{ $t('tab.song') }}</div>
+              <div class="tab" :class="tabClass(searchTab === 'playlist')" @click="tabPlaylist">{{ $t('tab.playlist') }}</div>
+              <div class="tab" :class="tabClass(searchTab === 'album')" @click="tabAlbum">{{ $t('tab.album') }}</div>
+              <div class="tab" :class="tabClass(searchTab === 'artist')" @click="tabArtist">{{ $t('tab.artist') }}</div>
+              <div class="tab" :class="tabClass(searchTab === 'user')" @click="tabUser">{{ $t('tab.user') }}</div>
             </div>
 
             <div class="list" v-if="searchTab === 'song'">
@@ -987,9 +987,9 @@ export default {
 
             <label class="empty" v-if="searchKeyword === ''">{{ $t('search.hint') }}</label>
           </div>
-        </ScrollView>
+        </div>
 
-        <ScrollView class="scroll" v-if="!loginOpen && page === 'detail'">
+        <div class="scroll" v-show="page === 'detail'" style="flex: 1; overflow: hidden;">
           <div class="page">
             <div class="detailhead">
               <img class="detailcover" :src="detailCover"/>
@@ -1028,9 +1028,9 @@ export default {
 
             <label class="empty" v-if="!hasDetailTracks && !hasDetailPlaylists">{{ $t('state.loading') }}</label>
           </div>
-        </ScrollView>
+        </div>
 
-        <ScrollView class="scroll" v-if="!loginOpen && page === 'settings'">
+        <div class="scroll" v-show="page === 'settings'" style="flex: 1; overflow: hidden;">
           <div class="page">
             <label class="sectiontitle">{{ $t('nav.settings') }}</label>
 
@@ -1064,10 +1064,10 @@ export default {
               <label class="settingvalue">Cirrus {{ appVersion }} · Rust + Core UI · {{ $t('about.reference') }} v0.1</label>
             </div>
           </div>
-        </ScrollView>
+        </div>
       </div>
 
-      <div class="drawer" v-if="drawerOpen">
+      <div class="drawer" v-show="drawerOpen">
         <div class="drawerhead">
           <label class="drawertitle">{{ drawerTab === "lyrics" ? $t('drawer.nowplaying') : $t('drawer.queue') }}</label>
           <div class="iconbtn" @click="closeDrawer">✕</div>
@@ -1078,28 +1078,28 @@ export default {
         <label class="detailsub">{{ trackArtists }}</label>
 
         <div class="tabs">
-          <div :class="tabClass(drawerTab === 'lyrics')" @click="openLyrics">{{ $t('nav.lyrics') }}</div>
-          <div :class="tabClass(drawerTab === 'queue')" @click="openQueue">{{ $t('drawer.queue') }} {{ queue.length }}</div>
+          <div class="tab" :class="tabClass(drawerTab === 'lyrics')" @click="openLyrics">{{ $t('nav.lyrics') }}</div>
+          <div class="tab" :class="tabClass(drawerTab === 'queue')" @click="openQueue">{{ $t('drawer.queue') }} {{ queue.length }}</div>
         </div>
 
-        <ScrollView class="scroll" v-if="drawerTab === 'lyrics'">
+        <div class="scroll" v-show="drawerTab === 'lyrics'" style="flex: 1; overflow: hidden;">
           <div class="lyrics">
             <div v-for="(line, i) in visibleLyrics">
-              <label :class="i === sliceActive ? 'lyricline on' : 'lyricline'">{{ line.text }}</label>
+              <label class="lyricline" :class="i === sliceActive ? 'on' : ''">{{ line.text }}</label>
               <label class="lyrictr" v-if="line.tr !== ''">{{ line.tr }}</label>
             </div>
             <label class="empty" v-if="!hasLyrics">{{ $t('drawer.nolyrics') }}</label>
           </div>
-        </ScrollView>
+        </div>
 
-        <ScrollView class="scroll" v-if="drawerTab === 'queue'">
+        <div class="scroll" v-show="drawerTab === 'queue'" style="flex: 1; overflow: hidden;">
           <div class="lyrics">
             <div class="queueitem" v-for="(t, i) in queue" @click="playQueue(i)">
               <label class="queuename">{{ t.name }}</label>
               <label class="tsub">{{ t.artists }}</label>
             </div>
           </div>
-        </ScrollView>
+        </div>
       </div>
     </div>
 
