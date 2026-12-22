@@ -776,7 +776,7 @@ export default {
             <img class="avatar" :src="userAvatar"/>
             <label class="accountname" v-if="sidebarOpen">{{ userName }}</label>
           </div>
-          <div class="navitem" v-else @click="login">
+          <div class="navitem" v-if="!loggedIn" @click="login">
             <label class="navicon">＋</label>
             <label class="navlabel" v-if="sidebarOpen">{{ $t('nav.login') }}</label>
           </div>
@@ -1056,7 +1056,7 @@ export default {
               <label class="settinglabel">{{ $t('settings.account') }}</label>
               <label class="settingvalue">{{ loggedIn ? userName : $t('settings.notLoggedIn') }}</label>
               <div class="ghost" v-if="loggedIn" @click="logout">{{ $t('action.logout') }}</div>
-              <div class="ghost" v-else @click="login">{{ $t('login.scan_short') }}</div>
+              <div class="ghost" v-if="!loggedIn" @click="login">{{ $t('login.scan_short') }}</div>
             </div>
 
             <div class="settingrow">
