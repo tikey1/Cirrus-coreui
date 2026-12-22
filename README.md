@@ -36,7 +36,23 @@ tests on every push touching `cirrus-rust/**`, and additionally builds the core-
 CMake plus the `cirrus` app, uploading a runnable Windows x64 artifact (exe + `ui/` + `core-ui.dll`)
 for manual verification.
 
-The original C#/.NET codebase under `src/` is kept as the upstream reference.
+The original C#/.NET codebase under `src/` is kept as the upstream reference, synced from
+[`brandonw3612/Cirrus`](https://github.com/brandonw3612/Cirrus).
+
+### C# installer CI and NuGet feed
+
+The upstream `src/windows/Cirrus/Cirrus.csproj` references two prerelease packages
+(`CommunityToolkit.Labs.WinUI.Controls.MarkdownTextBlock` / `...TokenView`) that are **not** on nuget.org.
+This fork ships a [`NuGet.Config`](NuGet.Config) (adapted from [`shaklow/Cirrus`](https://github.com/shaklow/Cirrus))
+that registers the CommunityToolkit-Labs Azure DevOps feed and maps `CommunityToolkit.Labs.*` to it, so the
+unmodified upstream source restores and builds cleanly.
+
+The `.github/workflows/build-installers.yml` workflow (adapted from shaklow's installer pipeline to the
+layered `src/windows/Cirrus` layout) builds self-contained, self-signed, sideloadable MSIX packages for
+x64 and ARM64 on every push to `main`, then uploads each as a ZIP artifact. The signing certificate is
+generated in CI with a subject matching the upstream manifest publisher; only the public certificate is
+shipped. `scripts/Build-Installer.ps1` / `Install.ps1` / `Install.cmd` handle packaging, signing and
+installation.
 
 ## Build
 

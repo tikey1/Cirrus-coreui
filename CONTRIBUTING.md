@@ -51,6 +51,14 @@ Common local commands:
   xcodebuild test -project src/darwin/Cirrus/Cirrus.xcodeproj -scheme Cirrus -destination "platform=macOS"
   ```
 - **Windows build**: Open `Cirrus.Windows.slnx` in Visual Studio 2026 or build with `dotnet build Cirrus.Windows.slnx`.
+  Restore requires the [`NuGet.Config`](NuGet.Config) at the repo root (CommunityToolkit-Labs feed); it is
+  already committed, so a plain `dotnet build` works. Do not remove it — the upstream csproj pins two
+  prerelease `CommunityToolkit.Labs.*` packages that are unavailable on nuget.org alone.
+- **Windows installer packaging**: `scripts/Build-Installer.ps1 -Platform x64|ARM64` produces a self-signed,
+  sideloadable MSIX (with publish profiles in `src/windows/Cirrus/Properties/PublishProfiles/`). The
+  `build-installers` workflow runs this for both architectures on every push to `main` and uploads ZIPs.
+  Keep the signing certificate subject in sync with the `Publisher` in `Package.appxmanifest`; CI generates
+  a matching self-signed cert when no `SIGNING_PFX_BASE64` secret is configured.
 
 ## How to contribute code
 - Fork the repository and create a topic branch from the default branch. Suggested branch names: `feat/<short>`, `fix/<short>`, `docs/<short>`, `chore/<short>`.
