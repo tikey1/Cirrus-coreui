@@ -260,17 +260,22 @@ impl Core {
                 let ui = core.ui;
                 if let Ok(items) = songs {
                     core.state.home_songs = items;
-                    let views = core.view_tracks(&core.state.home_songs);
+                    // core-ui has no reliable scroll container for v-show pages;
+                    // keep the home view within the window height.
+                    let visible = core.state.home_songs.len().min(4);
+                    let views = core.view_tracks(&core.state.home_songs[..visible]);
                     ui.json("homeNewSongs", &views);
                 }
                 if let Ok(items) = playlists {
                     core.state.home_playlists = items;
-                    let views = core.view_playlists(&core.state.home_playlists);
+                    let visible = core.state.home_playlists.len().min(4);
+                    let views = core.view_playlists(&core.state.home_playlists[..visible]);
                     ui.json("homePlaylists", &views);
                 }
                 if let Ok(items) = charts {
                     core.state.chart_playlists = items;
-                    let views = core.view_playlists(&core.state.chart_playlists);
+                    let visible = core.state.chart_playlists.len().min(8);
+                    let views = core.view_playlists(&core.state.chart_playlists[..visible]);
                     ui.json("charts", &views);
                 }
                 ui.boolean("loading", false);
@@ -292,7 +297,8 @@ impl Core {
                 match result {
                     Ok(items) => {
                         core.state.browse_playlists = items;
-                        let views = core.view_playlists(&core.state.browse_playlists);
+                        let visible = core.state.browse_playlists.len().min(8);
+                        let views = core.view_playlists(&core.state.browse_playlists[..visible]);
                         ui.json("homePlaylists", &views);
                     }
                     Err(e) => ui.toast(&e.to_string()),
@@ -312,7 +318,8 @@ impl Core {
             match result {
                 Ok(items) => {
                     core.state.chart_playlists = items;
-                    let views = core.view_playlists(&core.state.chart_playlists);
+                    let visible = core.state.chart_playlists.len().min(8);
+                    let views = core.view_playlists(&core.state.chart_playlists[..visible]);
                     ui.json("charts", &views);
                 }
                 Err(e) => ui.toast(&e.to_string()),
@@ -865,6 +872,15 @@ impl Core {
             "foryou" => {
                 if !self.state.ready_home {
                     self.fetch_home();
+                } else {
+                    // Browsing replaces the shared `homePlaylists` key; restore
+                    // the compact home view when returning to the landing page.
+                    let visible = self.state.home_songs.len().min(4);
+                    let views = self.view_tracks(&self.state.home_songs[..visible]);
+                    self.ui.json("homeNewSongs", &views);
+                    let visible = self.state.home_playlists.len().min(4);
+                    let views = self.view_playlists(&self.state.home_playlists[..visible]);
+                    self.ui.json("homePlaylists", &views);
                 }
             }
             "browse" => self.fetch_browse(),

@@ -221,7 +221,9 @@ export default {
 
   /* ---- 侧边导航 ---- */
   .body {
-    flex: 1;
+    height: 83%;
+    flex-grow: 1;
+    min-height: 0;
     flex-direction: row;
     gap: 0;
   }
@@ -232,7 +234,7 @@ export default {
     background: var(--bg-2);
     transition: width 120ms ease;
   }
-  .rail.wide { width: 232px; }
+  .rail.wide { width: 232px; flex-shrink: 0; }
   .brand {
     flex-direction: row;
     align-items: center;
@@ -251,6 +253,7 @@ export default {
     text-align: center;
   }
   .brandname {
+    white-space: nowrap;
     font-size: 15px;
     font-weight: 600;
     color: var(--fg);
@@ -261,6 +264,7 @@ export default {
     flex: 1;
   }
   .navitem {
+    flex-shrink: 0;
     flex-direction: row;
     align-items: center;
     gap: 12px;
@@ -282,7 +286,7 @@ export default {
     color: var(--fg-3);
   }
   .navitem.on .navicon { color: var(--accent-text); }
-  .navlabel { font-size: 13px; }
+  .navlabel { font-size: 13px; white-space: nowrap; }
   .railfoot {
     flex-direction: column;
     gap: 4px;
@@ -303,7 +307,7 @@ export default {
     border-radius: 15px;
     background: var(--bg-4);
   }
-  .accountname { font-size: 12px; color: var(--fg); }
+  .accountname { font-size: 12px; color: var(--fg); white-space: nowrap; }
   .vipbadge {
     font-size: 10px;
     color: var(--accent-text);
@@ -314,7 +318,8 @@ export default {
 
   /* ---- 内容区 ---- */
   .content {
-    flex: 1;
+    flex-grow: 1;
+    min-height: 0;
     flex-direction: column;
     gap: 0;
     background: var(--bg);
@@ -326,6 +331,7 @@ export default {
     padding: 14px 26px 8px 26px;
   }
   .search {
+    flex-shrink: 0;
     width: 320px;
     height: 34px;
     padding: 0 14px;
@@ -334,8 +340,9 @@ export default {
     color: var(--fg);
     font-size: 13px;
   }
-  .grow { flex: 1; }
+  .grow { flex-grow: 1; min-width: 0; white-space: nowrap; }
   .iconbtn {
+    flex-shrink: 0;
     width: 34px;
     height: 34px;
     border-radius: 17px;
@@ -347,21 +354,22 @@ export default {
   }
   .iconbtn:hover { background: var(--bg-3); color: var(--fg); }
 
+  .scroll { flex-grow: 1; min-height: 0; overflow: hidden; }
   .page {
     flex-direction: column;
-    gap: 18px;
-    padding: 8px 26px 28px 26px;
+    gap: 12px;
+    padding: 6px 26px 20px 26px;
   }
 
   .hero {
     flex-direction: column;
     gap: 6px;
-    padding: 22px 24px;
+    padding: 14px 18px;
     border-radius: 14px;
     background: var(--bg-2);
   }
   .herotitle {
-    font-size: 26px;
+    font-size: 22px;
     font-weight: 700;
     color: var(--fg);
   }
@@ -388,17 +396,15 @@ export default {
   }
 
   .grid {
-    flex-direction: row;
-    flex-wrap: wrap;
-    flex-wrap: wrap;
-    gap: 14px;
+    flex-direction: column;
+    gap: 2px;
   }
   .card {
-    width: 168px;
     flex-shrink: 0;
-    flex-direction: column;
-    gap: 7px;
-    padding: 8px;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 10px;
     border-radius: 12px;
     background: var(--card-bg);
     cursor: hand;
@@ -406,22 +412,27 @@ export default {
   }
   .card:hover { background: var(--bg-3); }
   .cardcover {
-    width: 152px;
-    height: 152px;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
     border-radius: 9px;
     background: var(--bg-4);
   }
+  .cardinfo { flex-grow: 1; min-width: 0; flex-direction: column; gap: 3px; }
   .cardname {
+    white-space: nowrap;
     font-size: 12px;
     color: var(--fg);
   }
   .cardmeta {
+    white-space: nowrap;
     font-size: 11px;
     color: var(--fg-3);
   }
 
   .list { flex-direction: column; gap: 1px; }
   .trow {
+    flex-shrink: 0;
     flex-direction: row;
     align-items: center;
     gap: 12px;
@@ -431,27 +442,31 @@ export default {
   }
   .trow:hover { background: var(--bg-2); }
   .tnum {
+    flex-shrink: 0;
     width: 26px;
     font-size: 12px;
     color: var(--fg-4);
     text-align: center;
   }
   .tcover {
+    flex-shrink: 0;
     width: 40px;
     height: 40px;
     border-radius: 6px;
     background: var(--bg-4);
   }
-  .tmain { flex: 1; flex-direction: column; gap: 3px; }
-  .tname { flex: 1; font-size: 13px; color: var(--fg); }
-  .tsub { font-size: 11px; color: var(--fg-3); }
+  .tmain { flex-grow: 1; min-width: 0; flex-direction: column; gap: 3px; }
+  .tname { white-space: nowrap; font-size: 13px; color: var(--fg); }
+  .tsub { white-space: nowrap; font-size: 11px; color: var(--fg-3); }
   .talbum {
+    flex-shrink: 0;
     width: 180px;
     font-size: 11px;
     color: var(--fg-3);
     white-space: nowrap;
   }
   .tdur {
+    flex-shrink: 0;
     width: 52px;
     font-size: 11px;
     color: var(--fg-4);
@@ -541,18 +556,21 @@ export default {
 
   /* ---- 播放条 ---- */
   .playbar {
+    height: 100px;
+    flex-shrink: 0;
     flex-direction: column;
     gap: 0;
     padding: 4px 20px 10px 20px;
     background: var(--bg-2);
   }
   .seekrow {
+    height: 22px;
     flex-direction: row;
     align-items: center;
     gap: 10px;
   }
   .seek {
-    flex: 1;
+    width: 82%;
     height: 18px;
   }
   .time {
@@ -562,18 +580,21 @@ export default {
     text-align: center;
   }
   .controls {
+    height: 64px;
     flex-direction: row;
     align-items: center;
     gap: 14px;
     padding-top: 2px;
   }
   .npcover {
+    flex-shrink: 0;
     width: 52px;
     height: 52px;
     border-radius: 8px;
     background: var(--bg-4);
   }
   .npinfo {
+    flex-shrink: 0;
     width: 210px;
     flex-direction: column;
     gap: 3px;
@@ -581,7 +602,7 @@ export default {
   .npname { font-size: 13px; color: var(--fg); }
   .npartist { font-size: 11px; color: var(--fg-3); white-space: nowrap; }
   .transport {
-    flex: 1;
+    width: 420px;
     flex-direction: row;
     align-items: center;
     justify-content: center;
@@ -609,6 +630,8 @@ export default {
   }
   .playbtn:hover { background: var(--accent-hover); }
   .sidecontrols {
+    width: 240px;
+    flex-shrink: 0;
     flex-direction: row;
     align-items: center;
     gap: 8px;
@@ -773,7 +796,7 @@ export default {
             <label class="navlabel" v-if="sidebarOpen">{{ $t('nav.settings') }}</label>
           </div>
           <div class="account" v-if="loggedIn" @click="openSelf">
-            <img class="avatar" :src="userAvatar"/>
+            <img class="avatar" width="30" height="30" :src="userAvatar"/>
             <label class="accountname" v-if="sidebarOpen">{{ userName }}</label>
           </div>
           <div class="navitem" v-if="!loggedIn" @click="login">
@@ -788,18 +811,18 @@ export default {
           <input class="search" type="text" :value="searchKeyword"
                  :placeholder="$t('search.placeholder')" @change="onSearch($event)"/>
           <label class="grow">{{ page === 'detail' ? detailTitle : $t(pageTitleKey) }}</label>
-          <div class="iconbtn" @click="refresh">⟳</div>
-          <div class="iconbtn" @click="toggleTheme">◐</div>
+          <div class="iconbtn" @click="refresh"><label>⟳</label></div>
+          <div class="iconbtn" @click="toggleTheme"><label>◐</label></div>
         </div>
 
         <div class="loginpane" v-show="loginOpen">
           <div class="logincard">
             <label class="logintitle">{{ $t('login.title') }}</label>
-            <img class="qrimg" :src="qrImage" v-if="qrReady"/>
+            <img class="qrimg" width="210" height="210" :src="qrImage" v-if="qrReady"/>
             <label class="qrstatus">{{ qrStatus }}</label>
             <div class="actions">
-              <div class="ghost" @click="login">{{ $t('login.refresh') }}</div>
-              <div class="ghost" @click="closeLogin">{{ $t('login.later') }}</div>
+              <div class="ghost" @click="login"><label>{{ $t('login.refresh') }}</label></div>
+              <div class="ghost" @click="closeLogin"><label>{{ $t('login.later') }}</label></div>
             </div>
           </div>
         </div>
@@ -817,10 +840,8 @@ export default {
                 <label class="sectionlink" @click="navBrowse">{{ $t('section.viewall') }}</label>
               </div>
               <div class="grid">
-                <div class="card" v-for="p in homePlaylists" @click="openPlaylist(p.id)">
-                  <img class="cardcover" :src="p.cover"/>
-                  <label class="cardname">{{ p.name }}</label>
-                  <label class="cardmeta">{{ fmtCount(p.playCount) }} {{ $t('unit.plays') }}</label>
+                <div class="card" v-for="p in homePlaylists" @click="openPlaylist(p.id)"><label class="tnum">·</label><img class="cardcover" width="48" height="48" :src="p.cover"/><div class="cardinfo"><label class="cardname">{{ p.name }}</label>
+                  <label class="cardmeta">{{ fmtCount(p.playCount) }} {{ $t('unit.plays') }}</label></div>
                 </div>
               </div>
               <label class="empty" v-if="homePlaylists.length === 0">{{ $t('loading.playlists') }}</label>
@@ -833,7 +854,7 @@ export default {
               <div class="list">
                 <div class="trow" v-for="(t, i) in homeNewSongs" @click="playHome(i)">
                   <label class="tnum">{{ i + 1 }}</label>
-                  <img class="tcover" :src="t.cover"/>
+                  <img class="tcover" width="40" height="40" :src="t.cover"/>
                   <div class="tmain">
                     <label class="tname">{{ t.name }}</label>
                     <label class="tsub">{{ t.artists }}</label>
@@ -852,10 +873,8 @@ export default {
           <div class="page">
             <label class="sectiontitle">{{ $t('section.discover') }}</label>
             <div class="grid">
-              <div class="card" v-for="p in homePlaylists" @click="openPlaylist(p.id)">
-                <img class="cardcover" :src="p.cover"/>
-                <label class="cardname">{{ p.name }}</label>
-                <label class="cardmeta">{{ fmtCount(p.playCount) }} {{ $t('unit.plays') }}</label>
+              <div class="card" v-for="p in homePlaylists" @click="openPlaylist(p.id)"><label class="tnum">·</label><img class="cardcover" width="48" height="48" :src="p.cover"/><div class="cardinfo"><label class="cardname">{{ p.name }}</label>
+                <label class="cardmeta">{{ fmtCount(p.playCount) }} {{ $t('unit.plays') }}</label></div>
               </div>
             </div>
             <label class="empty" v-if="homePlaylists.length === 0">{{ $t('state.loading') }}</label>
@@ -866,10 +885,8 @@ export default {
           <div class="page">
             <label class="sectiontitle">{{ $t('section.charts') }}</label>
             <div class="grid">
-              <div class="card" v-for="p in charts" @click="openPlaylist(p.id)">
-                <img class="cardcover" :src="p.cover"/>
-                <label class="cardname">{{ p.name }}</label>
-                <label class="cardmeta">{{ p.trackCount }} {{ $t('unit.tracks') }}</label>
+              <div class="card" v-for="p in charts" @click="openPlaylist(p.id)"><label class="tnum">·</label><img class="cardcover" width="48" height="48" :src="p.cover"/><div class="cardinfo"><label class="cardname">{{ p.name }}</label>
+                <label class="cardmeta">{{ p.trackCount }} {{ $t('unit.tracks') }}</label></div>
               </div>
             </div>
             <label class="empty" v-if="charts.length === 0">{{ $t('loading.charts') }}</label>
@@ -880,10 +897,8 @@ export default {
           <div class="page">
             <label class="sectiontitle">{{ $t('section.mine') }}</label>
             <div class="grid">
-              <div class="card" v-for="p in libraryPlaylists" @click="openPlaylist(p.id)">
-                <img class="cardcover" :src="p.cover"/>
-                <label class="cardname">{{ p.name }}</label>
-                <label class="cardmeta">{{ p.trackCount }} {{ $t('unit.tracks') }}</label>
+              <div class="card" v-for="p in libraryPlaylists" @click="openPlaylist(p.id)"><label class="tnum">·</label><img class="cardcover" width="48" height="48" :src="p.cover"/><div class="cardinfo"><label class="cardname">{{ p.name }}</label>
+                <label class="cardmeta">{{ p.trackCount }} {{ $t('unit.tracks') }}</label></div>
               </div>
             </div>
             <label class="empty" v-if="!loggedIn">{{ $t('state.nologin') }}</label>
@@ -897,7 +912,7 @@ export default {
             <div class="list">
               <div class="trow" v-for="(t, i) in cloudTracks" @click="playCloud(i)">
                 <label class="tnum">{{ i + 1 }}</label>
-                <img class="tcover" :src="t.cover"/>
+                <img class="tcover" width="40" height="40" :src="t.cover"/>
                 <div class="tmain">
                   <label class="tname">{{ t.name }}</label>
                   <label class="tsub">{{ t.artists }}</label>
@@ -916,7 +931,7 @@ export default {
             <div class="list">
               <div class="trow" v-for="(t, i) in historyTracks" @click="playHistory(i)">
                 <label class="tnum">{{ i + 1 }}</label>
-                <img class="tcover" :src="t.cover"/>
+                <img class="tcover" width="40" height="40" :src="t.cover"/>
                 <div class="tmain">
                   <label class="tname">{{ t.name }}</label>
                   <label class="tsub">{{ t.artists }}</label>
@@ -933,17 +948,17 @@ export default {
           <div class="page">
             <label class="sectiontitle">{{ searchKeyword === "" ? $t('nav.search') : "“" + searchKeyword + "”" + $t('search.results_suffix') }}</label>
             <div class="tabs">
-              <div class="tab" :class="tabClass(searchTab === 'song')" @click="tabSong">{{ $t('tab.song') }}</div>
-              <div class="tab" :class="tabClass(searchTab === 'playlist')" @click="tabPlaylist">{{ $t('tab.playlist') }}</div>
-              <div class="tab" :class="tabClass(searchTab === 'album')" @click="tabAlbum">{{ $t('tab.album') }}</div>
-              <div class="tab" :class="tabClass(searchTab === 'artist')" @click="tabArtist">{{ $t('tab.artist') }}</div>
-              <div class="tab" :class="tabClass(searchTab === 'user')" @click="tabUser">{{ $t('tab.user') }}</div>
+              <div class="tab" :class="tabClass(searchTab === 'song')" @click="tabSong"><label>{{ $t('tab.song') }}</label></div>
+              <div class="tab" :class="tabClass(searchTab === 'playlist')" @click="tabPlaylist"><label>{{ $t('tab.playlist') }}</label></div>
+              <div class="tab" :class="tabClass(searchTab === 'album')" @click="tabAlbum"><label>{{ $t('tab.album') }}</label></div>
+              <div class="tab" :class="tabClass(searchTab === 'artist')" @click="tabArtist"><label>{{ $t('tab.artist') }}</label></div>
+              <div class="tab" :class="tabClass(searchTab === 'user')" @click="tabUser"><label>{{ $t('tab.user') }}</label></div>
             </div>
 
             <div class="list" v-if="searchTab === 'song'">
               <div class="trow" v-for="(t, i) in searchSongs" @click="playSearch(i)">
                 <label class="tnum">{{ i + 1 }}</label>
-                <img class="tcover" :src="t.cover"/>
+                <img class="tcover" width="40" height="40" :src="t.cover"/>
                 <div class="tmain">
                   <label class="tname">{{ t.name }}</label>
                   <label class="tsub">{{ t.artists }}</label>
@@ -954,34 +969,26 @@ export default {
             </div>
 
             <div class="grid" v-if="searchTab === 'playlist'">
-              <div class="card" v-for="p in searchPlaylists" @click="openPlaylist(p.id)">
-                <img class="cardcover" :src="p.cover"/>
-                <label class="cardname">{{ p.name }}</label>
-                <label class="cardmeta">{{ fmtCount(p.playCount) }} {{ $t('unit.plays') }}</label>
+              <div class="card" v-for="p in searchPlaylists" @click="openPlaylist(p.id)"><label class="tnum">·</label><img class="cardcover" width="48" height="48" :src="p.cover"/><div class="cardinfo"><label class="cardname">{{ p.name }}</label>
+                <label class="cardmeta">{{ fmtCount(p.playCount) }} {{ $t('unit.plays') }}</label></div>
               </div>
             </div>
 
             <div class="grid" v-if="searchTab === 'album'">
-              <div class="card" v-for="a in searchAlbums" @click="openAlbum(a.id)">
-                <img class="cardcover" :src="a.cover"/>
-                <label class="cardname">{{ a.name }}</label>
-                <label class="cardmeta">{{ a.artist }}</label>
+              <div class="card" v-for="a in searchAlbums" @click="openAlbum(a.id)"><label class="tnum">·</label><img class="cardcover" width="48" height="48" :src="a.cover"/><div class="cardinfo"><label class="cardname">{{ a.name }}</label>
+                <label class="cardmeta">{{ a.artist }}</label></div>
               </div>
             </div>
 
             <div class="grid" v-if="searchTab === 'artist'">
-              <div class="card" v-for="a in searchArtists" @click="openArtist(a.id)">
-                <img class="cardcover" :src="a.cover"/>
-                <label class="cardname">{{ a.name }}</label>
-                <label class="cardmeta">{{ fmtCount(a.fanCount) }} {{ $t('unit.fans') }}</label>
+              <div class="card" v-for="a in searchArtists" @click="openArtist(a.id)"><label class="tnum">·</label><img class="cardcover" width="48" height="48" :src="a.cover"/><div class="cardinfo"><label class="cardname">{{ a.name }}</label>
+                <label class="cardmeta">{{ fmtCount(a.fanCount) }} {{ $t('unit.fans') }}</label></div>
               </div>
             </div>
 
             <div class="grid" v-if="searchTab === 'user'">
-              <div class="card" v-for="u in searchUsers" @click="openUser(u.id)">
-                <img class="cardcover" :src="u.avatar"/>
-                <label class="cardname">{{ u.name }}</label>
-                <label class="cardmeta">{{ fmtCount(u.followers) }} {{ $t('unit.fans') }}</label>
+              <div class="card" v-for="u in searchUsers" @click="openUser(u.id)"><label class="tnum">·</label><img class="cardcover" width="48" height="48" :src="u.avatar"/><div class="cardinfo"><label class="cardname">{{ u.name }}</label>
+                <label class="cardmeta">{{ fmtCount(u.followers) }} {{ $t('unit.fans') }}</label></div>
               </div>
             </div>
 
@@ -1000,7 +1007,7 @@ export default {
                 <label class="detailmeta">{{ detailMeta }}</label>
                 <label class="detaildesc" v-if="detailDesc !== ''">{{ detailDesc }}</label>
                 <div class="actions" v-if="hasDetailTracks">
-                  <div class="primary" @click="playAll">▶ {{ $t('action.playall') }}</div>
+                  <div class="primary" @click="playAll"><label>▶ {{ $t('action.playall') }}</label></div>
                 </div>
               </div>
             </div>
@@ -1008,7 +1015,7 @@ export default {
             <div class="list" v-if="hasDetailTracks">
               <div class="trow" v-for="(t, i) in detailTracks" @click="playDetail(i)">
                 <label class="tnum">{{ i + 1 }}</label>
-                <img class="tcover" :src="t.cover"/>
+                <img class="tcover" width="40" height="40" :src="t.cover"/>
                 <div class="tmain">
                   <label class="tname">{{ t.name }}</label>
                   <label class="tsub">{{ t.artists }}</label>
@@ -1019,10 +1026,8 @@ export default {
             </div>
 
             <div class="grid" v-if="hasDetailPlaylists">
-              <div class="card" v-for="p in detailPlaylists" @click="openPlaylist(p.id)">
-                <img class="cardcover" :src="p.cover"/>
-                <label class="cardname">{{ p.name }}</label>
-                <label class="cardmeta">{{ p.trackCount }} {{ $t('unit.tracks') }}</label>
+              <div class="card" v-for="p in detailPlaylists" @click="openPlaylist(p.id)"><label class="tnum">·</label><img class="cardcover" width="48" height="48" :src="p.cover"/><div class="cardinfo"><label class="cardname">{{ p.name }}</label>
+                <label class="cardmeta">{{ p.trackCount }} {{ $t('unit.tracks') }}</label></div>
               </div>
             </div>
 
@@ -1037,26 +1042,26 @@ export default {
             <div class="settingrow">
               <label class="settinglabel">{{ $t('settings.appearance') }}</label>
               <label class="settingvalue">{{ theme === "dark" ? $t('settings.dark') : $t('settings.light') }}</label>
-              <div class="ghost" @click="toggleTheme">{{ $t('action.switch') }}</div>
+              <div class="ghost" @click="toggleTheme"><label>{{ $t('action.switch') }}</label></div>
             </div>
 
             <div class="settingrow">
               <label class="settinglabel">{{ $t('settings.quality') }}</label>
               <label class="settingvalue">{{ $t(qualityLabel) }}</label>
-              <div class="ghost" @click="cycleQuality">{{ $t('action.switch') }}</div>
+              <div class="ghost" @click="cycleQuality"><label>{{ $t('action.switch') }}</label></div>
             </div>
 
             <div class="settingrow">
               <label class="settinglabel">{{ $t('settings.mode') }}</label>
               <label class="settingvalue">{{ $t(repeatLabel) }}</label>
-              <div class="ghost" @click="cycleRepeat">{{ $t('action.switch') }}</div>
+              <div class="ghost" @click="cycleRepeat"><label>{{ $t('action.switch') }}</label></div>
             </div>
 
             <div class="settingrow">
               <label class="settinglabel">{{ $t('settings.account') }}</label>
               <label class="settingvalue">{{ loggedIn ? userName : $t('settings.notLoggedIn') }}</label>
-              <div class="ghost" v-if="loggedIn" @click="logout">{{ $t('action.logout') }}</div>
-              <div class="ghost" v-if="!loggedIn" @click="login">{{ $t('login.scan_short') }}</div>
+              <div class="ghost" v-if="loggedIn" @click="logout"><label>{{ $t('action.logout') }}</label></div>
+              <div class="ghost" v-if="!loggedIn" @click="login"><label>{{ $t('login.scan_short') }}</label></div>
             </div>
 
             <div class="settingrow">
@@ -1070,16 +1075,16 @@ export default {
       <div class="drawer" v-show="drawerOpen">
         <div class="drawerhead">
           <label class="drawertitle">{{ drawerTab === "lyrics" ? $t('drawer.nowplaying') : $t('drawer.queue') }}</label>
-          <div class="iconbtn" @click="closeDrawer">✕</div>
+          <div class="iconbtn" @click="closeDrawer"><label>✕</label></div>
         </div>
 
-        <img class="drawercover" :src="trackCover"/>
+        <img class="drawercover" width="130" height="130" :src="trackCover"/>
         <label class="detailtitle">{{ trackName }}</label>
         <label class="detailsub">{{ trackArtists }}</label>
 
         <div class="tabs">
-          <div class="tab" :class="tabClass(drawerTab === 'lyrics')" @click="openLyrics">{{ $t('nav.lyrics') }}</div>
-          <div class="tab" :class="tabClass(drawerTab === 'queue')" @click="openQueue">{{ $t('drawer.queue') }} {{ queue.length }}</div>
+          <div class="tab" :class="tabClass(drawerTab === 'lyrics')" @click="openLyrics"><label>{{ $t('nav.lyrics') }}</label></div>
+          <div class="tab" :class="tabClass(drawerTab === 'queue')" @click="openQueue"><label>{{ $t('drawer.queue') }} {{ queue.length }}</label></div>
         </div>
 
         <div class="scroll" v-show="drawerTab === 'lyrics'" style="flex: 1; overflow: hidden;">
@@ -1111,23 +1116,23 @@ export default {
       </div>
 
       <div class="controls">
-        <img class="npcover" :src="trackCover"/>
+        <img class="npcover" width="52" height="52" :src="trackCover"/>
         <div class="npinfo">
           <label class="npname">{{ hasTrack ? trackName : $t('state.nothing') }}</label>
           <label class="npartist">{{ trackArtists }}</label>
         </div>
 
         <div class="transport">
-          <div class="tbtn" @click="like">{{ trackLiked ? "♥" : "♡" }}</div>
-          <div class="tbtn" @click="prev">◀◀</div>
-          <div class="playbtn" @click="toggle">{{ playing ? "▮▮" : "▶" }}</div>
-          <div class="tbtn" @click="next">▶▶</div>
-          <div class="tbtn" @click="cycleRepeat">↻</div>
+          <div class="tbtn" @click="like"><label>{{ trackLiked ? "♥" : "♡" }}</label></div>
+          <div class="tbtn" @click="prev"><label>◀◀</label></div>
+          <div class="playbtn" @click="toggle"><label>{{ playing ? "▮▮" : "▶" }}</label></div>
+          <div class="tbtn" @click="next"><label>▶▶</label></div>
+          <div class="tbtn" @click="cycleRepeat"><label>↻</label></div>
         </div>
 
         <div class="sidecontrols">
-          <div class="quality" @click="cycleQuality">{{ $t(qualityLabel) }}</div>
-          <div class="iconbtn" @click="openQueue">☰</div>
+          <div class="quality" @click="cycleQuality"><label>{{ $t(qualityLabel) }}</label></div>
+          <div class="iconbtn" @click="openQueue"><label>☰</label></div>
           <input class="vol" type="range" min="0" max="100" :value="volume" @change="onVolume($event)"/>
         </div>
       </div>

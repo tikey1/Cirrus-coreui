@@ -210,7 +210,9 @@ impl Playlist {
         Some(Playlist {
             id,
             name: s(v, "name"),
-            cover: s(v, "coverImgUrl"),
+            // Playlist briefs from /weapi/personalized/playlist (and search)
+            // use `picUrl`, while playlist detail uses `coverImgUrl`.
+            cover: first_non_empty(&[s(v, "picUrl"), s(v, "coverImgUrl")]),
             track_count: u(v, "trackCount").max(u(v, "songCount")),
             play_count: u(v, "playCount").max(u(v, "playcount")),
             creator: s(&creator, "nickname"),
@@ -486,6 +488,28 @@ mod tests {
         let t = Track::from_json(&v).unwrap();
         assert_eq!(t.album, "十一月的萧邦");
         assert!(!t.cover.is_empty());
+    }
+
+    #[test]
+    fn playlist_brief_reads_pic_url_cover() {
+        let v = json!({
+            "id": 42,
+            "name": "Daily Mix",
+            "picUrl": "https://p1.music.126.net/a.jpg?param=140y140",
+            "playCount": 12345,
+            "trackCount": 30
+        });
+        let p = Playlist::from_json(&v).unwrap();
+        assert_eq!(p.cover, "https://p1.music.126.net/a.jpg?param=140y140");
+        assert_eq!(p.play_count, 12345);
+
+        let detail = json!({
+            "id": 43,
+            "name": "Detail",
+            "coverImgUrl": "https://p2.music.126.net/b.jpg"
+        });
+        assert_eq!(Playlist::from_json(&detail).unwrap().cover,
+                   "https://p2.music.126.net/b.jpg");
     }
 
     #[test]
